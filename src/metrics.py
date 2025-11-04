@@ -11,6 +11,5 @@ def compute_price_volatility(price_series):
 
 def compute_regret_score(return_rate, complaint_rate, price_volatility):
     """Simple, explainable regret score: weighted sum."""
-    # normalize (they are expected to be small ratios like 0.02 etc.)
     score = 100 * (0.5 * return_rate + 0.3 * complaint_rate + 0.2 * price_volatility)
     return float(score)

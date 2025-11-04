@@ -33,3 +33,5 @@ Visit `http://127.0.0.1:8050`.
 ## Notes
 - For large datasets, consider pre-processing and using a DB or caching layer.
 - The appraisal/regret model is a simple, explainable heuristic; replace with your model if needed.
+
+

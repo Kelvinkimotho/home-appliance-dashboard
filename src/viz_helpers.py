@@ -113,7 +113,6 @@ def make_platform_price_buttons(df, product_id, current_platform):
         items.append(
             {'platform': p, 'price': price, 'color': color}
         )
-    # Build HTML markup for app.py to render - return a list of dbc.Button components
     from dash import html
     import dash_bootstrap_components as dbc
     btns = []

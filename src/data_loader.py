@@ -50,7 +50,6 @@ def get_product_summary(df: pd.DataFrame, platform: str, product_id: str) -> Dic
     complaint_rate = float(latest.get("complaint_rate", 0.0))
     risk_score = float(latest.get("risk_score", 0.0))
 
-    # make regret flag: if current price is lowest in data window and risk low
     regret_flag = (current_price <= lowest_price * 1.0001) and (risk_score < 40)
 
     return {

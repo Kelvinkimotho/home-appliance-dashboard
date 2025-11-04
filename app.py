@@ -1,4 +1,3 @@
-# app.py
 import os
 from datetime import datetime, timedelta
 import json
@@ -21,33 +20,32 @@ from components.kpi_cards import make_kpi_cards
 from components.product_card import make_product_card
 from components.layout_helpers import make_header
 
-# ---- App and server ----
+# App and server 
 external_stylesheets = [dbc.themes.BOOTSTRAP]
 app = dash.Dash(__name__, external_stylesheets=external_stylesheets, suppress_callback_exceptions=True)
 server = app.server
 
-# ---- Caching ----
+#  Caching 
 cache = Cache(app.server, config={
     "CACHE_TYPE": "SimpleCache",
     "CACHE_DEFAULT_TIMEOUT": 300
 })
 
-# ---- Load data once ----
+# Load data
 DATA_PATH = os.path.join("data", "home_appliance_dashboard_data.csv")
-df = load_data(DATA_PATH)  # raises helpful error if not found
+df = load_data(DATA_PATH)  
 
-# ---- UI layout values ----
 platforms = sorted(df["platform"].unique().tolist())
 categories = sorted(df["category"].unique().tolist())
 
-# ---- Layout ----
+# Layout 
 app.layout = dbc.Container([
-    make_header(),  # header with search (element A)
+    make_header(),  
 
     # Hidden stores
-    dcc.Store(id="compare-store", data=[]),  # Holds list of product_ids currently selected for compare (max 3)
+    dcc.Store(id="compare-store", data=[]),  
 
-    # Inspect modal (hidden until invoked)
+    # Inspect modal hidden until invoked
     dbc.Modal(
         [
             dbc.ModalHeader(dbc.ModalTitle(id="inspect-modal-title")),
@@ -133,7 +131,7 @@ app.layout = dbc.Container([
 ], fluid=True)
 
 
-# ---- Callbacks ----
+#  Callbacks 
 
 @app.callback(
     Output("product-dropdown", "options"),
@@ -184,7 +182,6 @@ def update_product_views(product_id, platform, category, start_date, end_date):
 
     # radar chart
     latest = get_product_summary(df, platform, product_id)
-    # ensure numeric defaults
     latest.setdefault("price_volatility", 0.0)
     latest.setdefault("return_rate", 0.0)
     latest.setdefault("complaint_rate", 0.0)
@@ -224,16 +221,14 @@ def update_product_views(product_id, platform, category, start_date, end_date):
         info = get_product_summary(df, platform, pid)
         candidates.append(make_product_card(info))
 
-    # Suggested products (simple list)
+    # Suggested products 
     suggested = [html.Div(html.Small(f"{s}")) for s in top_products[:5]]
 
     return fig_price, fig_topics, fig_radar, kpi_children, hero_children, regret_msg, candidates, suggested
 
 
-# ------------------------
 # Compare button handler
 # Pattern-matching callback: toggles product_id in compare-store (max 3)
-# ------------------------
 @app.callback(
     Output("compare-store", "data"),
     Input({"type": "compare-btn", "index": ALL}, "n_clicks"),
@@ -276,11 +271,6 @@ def handle_compare(clicks, ids, current_store):
 
     return current_store
 
-
-# ------------------------
-# Inspect button handler
-# Pattern-matching callback: open modal with product details
-# ------------------------
 @app.callback(
     Output("inspect-modal", "is_open"),
     Output("inspect-modal-title", "children"),
@@ -300,7 +290,6 @@ def handle_inspect(inspect_clicks, close_clicks, inspect_ids, is_open):
 
     trig = triggered[0]
     prop = trig.get("prop_id", "")
-    # If close clicked, just close modal
     if prop.startswith("inspect-modal-close"):
         return False, title, body
 
@@ -312,14 +301,14 @@ def handle_inspect(inspect_clicks, close_clicks, inspect_ids, is_open):
     except Exception:
         return False, title, body
 
-    # Use get_product_summary to fetch info (pick platform by probing df)
+    # Use get_product_summary to fetch info 
     row = df[df["product_id"] == pid]
     if row.empty:
         title = f"Product {pid}"
         body = html.Div("No data available")
         return True, title, body
 
-    # find latest row for any platform (just show aggregated product info)
+    # find latest row for any platform 
     latest_row = row.sort_values("date").iloc[-1].to_dict()
     title = f"{latest_row.get('brand','')} {latest_row.get('model','')}"
     # Build body with key details
